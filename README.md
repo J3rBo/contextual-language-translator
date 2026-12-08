@@ -34,3 +34,5 @@ Independent project with no official affiliation with DeepL, WordReference, or t
 Privacy Policy:
 
 This extension does not collect, store, or sell personal data. The text highlighted by the user and its surrounding paragraph are sent solely to DeepL's servers (api-free.deepl.com or api.deepl.com) using the user's own personal API key, strictly for the purpose of obtaining the translation. The API key, preferences, and temporary cache history are stored exclusively locally in the user's browser.
+
+![Captura de Context Translator](capture.png)

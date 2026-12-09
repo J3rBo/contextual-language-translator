@@ -10,16 +10,38 @@
     "FIGCAPTION", "H1", "H2", "H3", "H4", "H5", "H6"
   ]);
 
-  const WR_PAIRS = {
+const WR_PAIRS = {
     "en-es": "enes", "es-en": "esen",
-    "fr-es": "fres", "es-fr": "esfr",
-    "de-es": "dees", "es-de": "esde",
-    "it-es": "ites", "es-it": "esit",
-    "pt-es": "ptes", "es-pt": "espt",
     "en-fr": "enfr", "fr-en": "fren",
-    "en-de": "ende", "de-en": "deen",
     "en-it": "enit", "it-en": "iten",
-    "en-pt": "enpt", "pt-en": "pten"
+    "en-de": "ende", "de-en": "deen",
+    "en-pt": "enpt", "pt-en": "pten",
+    "en-nl": "ennl", "nl-en": "nlen",
+    "en-sv": "ensv", "sv-en": "sven",
+    "en-ru": "enru", "ru-en": "ruen",
+    "en-pl": "enpl", "pl-en": "plen",
+    "en-ro": "enro", "ro-en": "roen",
+    "en-cs": "encz", "cs-en": "czen",
+    "en-el": "engr", "el-en": "gren",
+    "en-tr": "entr", "tr-en": "tren",
+    "en-zh": "enzh", "zh-en": "zhen",
+    "en-ja": "enja", "ja-en": "jaen",
+    "en-ko": "enko", "ko-en": "koen",
+    "en-ar": "enar", "ar-en": "aren",
+    "es-fr": "esfr", "fr-es": "fres",
+    "es-pt": "espt", "pt-es": "ptes",
+    "es-it": "esit", "it-es": "ites",
+    "es-de": "esde", "de-es": "dees",
+    "fr-it": "frit", "it-fr": "itfr",
+    "fr-de": "frde", "de-fr": "defr"
+  };
+
+  const LINGUEE_SLUGS = {
+    en: "english", es: "spanish", fr: "french", de: "german",
+    it: "italian", pt: "portuguese", nl: "dutch", pl: "polish",
+    ru: "russian", ja: "japanese", zh: "chinese", sv: "swedish",
+    da: "danish", fi: "finnish", el: "greek", cs: "czech",
+    ro: "romanian", hu: "hungarian"
   };
 
   let activeHost = null;
@@ -82,20 +104,27 @@
     const cleanTranslated = cleanLookupTerm(translatedText);
     const pairKey = `${src}-${tgt}`;
 
-    // 1. WordReference
+    // 1. WordReference (cubre combinaciones con inglés, español y francés)
     if (WR_PAIRS[pairKey] && cleanOriginal) {
       links.push({
         label: "WordReference",
         url: `https://www.wordreference.com/${WR_PAIRS[pairKey]}/${encodeURIComponent(cleanOriginal)}`
       });
-    } else if (tgt === "es" && cleanTranslated) {
+    } else if (LINGUEE_SLUGS[src] && LINGUEE_SLUGS[tgt] && src !== tgt && cleanOriginal) {
+      // 2. Linguee (cubre pares directos entre lenguas europeas y asiáticas con ejemplos reales)
       links.push({
-        label: "WordReference",
-        url: `https://www.wordreference.com/definicion/${encodeURIComponent(cleanTranslated)}`
+        label: "Linguee",
+        url: `https://www.linguee.com/${LINGUEE_SLUGS[src]}-${LINGUEE_SLUGS[tgt]}/search?source=auto&query=${encodeURIComponent(cleanOriginal)}`
+      });
+    } else if (tgt && cleanTranslated) {
+      // 3. Wiktionary como respaldo universal para cualquier otro par (p. ej. coreano o árabe)
+      links.push({
+        label: "Wiktionary",
+        url: `https://${tgt}.wiktionary.org/wiki/${encodeURIComponent(cleanTranslated)}`
       });
     }
 
-    // 2. DLE (RAE): apunta al término en español (origen o destino)
+    // 4. DLE (RAE) siempre que el español sea origen o destino
     const spanishTerm = src === "es" ? cleanOriginal : (tgt === "es" ? cleanTranslated : "");
     if (spanishTerm) {
       const wordCount = spanishTerm.split(/\s+/).length;

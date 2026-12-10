@@ -62,3 +62,19 @@ clearCacheBtn.addEventListener("click", async () => {
 });
 
 loadSettings();
+
+(async function showCurrentShortcut() {
+  const shortcutEl = document.getElementById("current-shortcut");
+  if (!shortcutEl || !browser.commands) return;
+  try {
+    const commands = await browser.commands.getAll();
+    const cmd = commands.find(
+      (c) => c.name !== "_execute_action" && c.name !== "_execute_browser_action"
+    ) || commands[0];
+    shortcutEl.textContent = (cmd && cmd.shortcut)
+      ? cmd.shortcut
+      : "Sin asignar (configúralo en about:addons)";
+  } catch (e) {
+    // Si falla la consulta, mantiene el texto por defecto
+  }
+})();

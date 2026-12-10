@@ -45,8 +45,9 @@ This extension is completely free and operates under a **Bring Your Own Key (BYO
 ### Usage
 
 1. Highlight any word or phrase on a webpage.
-2. Press **`Alt + Shift + T`**.
-3. Press `Esc` or click outside the popup to close it.
+2. Press **`Alt + Shift + T`** For Mac.
+3. Press **`Ctrl + Shift + Y`** For Windows.
+4. Press `Esc` or click outside the popup to close it.
 
 To customize the keyboard shortcut in Firefox, open `about:addons`, click the gear icon in the top right, and select **Manage Extension Shortcuts**.
 
@@ -103,8 +104,9 @@ La extensión es totalmente gratuita y funciona con tu propia clave personal de 
 ### Uso
 
 1. Subraya cualquier palabra o frase en una página web.
-2. Pulsa **`Alt + Shift + T`**.
-3. Pulsa `Esc` o haz clic fuera de la ventana emergente para cerrarla.
+2. Pulsa **`Alt + Shift + T`** Para Mac.
+3. Pulsa **`Ctrl + Shift + Y`** Para Windows.
+4. Pulsa `Esc` o haz clic fuera de la ventana emergente para cerrarla.
 
 Puedes cambiar el atajo de teclado en cualquier momento desde `about:addons` (icono del engranaje arriba a la derecha → *Administrar atajos de extensiones*).
 

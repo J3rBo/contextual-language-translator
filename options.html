@@ -91,11 +91,28 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
     }
+    .help-box {
+      margin-top: 14px;
+    }
+    .help-box summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .help-box ol {
+      margin: 10px 0 4px;
+      padding-left: 18px;
+    }
+    .help-box li {
+      margin-bottom: 8px;
+    }
+    .help-box li:last-child {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body>
   <h1>Context Translator (DeepL)</h1>
-  <p class="subtitle">Traducción contextual por párrafo con verificación en WordReference y DLE.</p>
+  <p class="subtitle">Traducción contextual por párrafo con verificación en WordReference, Linguee, Wiktionary y DLE.</p>
 
   <form id="settings-form">
     <div class="field">
@@ -156,9 +173,28 @@
   <div id="status" role="status" aria-live="polite"></div>
 
   <div class="box">
-    <strong>Atajo de teclado actual:</strong> <code id="current-shortcut">Alt + Shift + T</code><br />
+    <strong id="shortcut-label">Atajo de teclado actual:</strong>
+    <code id="current-shortcut">macOS: Alt + Shift + T · Windows: Ctrl + Shift + Y</code><br />
     Si prefieres otra combinación en Firefox, ve a <code>about:addons</code>, pulsa el icono del engranaje arriba a la derecha y selecciona <em>Administrar atajos de extensiones</em>.
   </div>
+
+  <details class="box help-box" open>
+    <summary>¿Fallo de red (NetworkError) al verificar tu clave API?</summary>
+    <ol>
+      <li>
+        <strong>Activa los permisos de DeepL en Firefox (causa más habitual):</strong>
+        abre <code>about:addons</code>, haz clic en <em>Context Translator</em>, entra en la pestaña <strong>Permisos</strong> (o <em>Permisos y datos</em>) y activa el acceso para <code>api-free.deepl.com</code> y <code>api.deepl.com</code>.
+      </li>
+      <li>
+        <strong>Comprueba el formato de tu clave:</strong>
+        pulsa <strong>Mostrar</strong> y verifica que no haya espacios sobrantes al principio o al final, y que termine exactamente en <code>:fx</code> si utilizas una cuenta gratuita (DeepL API Free).
+      </li>
+      <li>
+        <strong>Descarta bloqueos de red o VPN:</strong>
+        si navegas tras una red corporativa, proxy, VPN o antivirus con inspección HTTPS, abre <code>https://api-free.deepl.com/v2/usage</code> en una pestaña nueva para confirmar que tu conexión llega al servidor de DeepL.
+      </li>
+    </ol>
+  </details>
 
   <script src="options.js"></script>
 </body>

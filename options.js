@@ -64,17 +64,58 @@ clearCacheBtn.addEventListener("click", async () => {
 loadSettings();
 
 (async function showCurrentShortcut() {
+  const labelEl = document.getElementById("shortcut-label");
   const shortcutEl = document.getElementById("current-shortcut");
-  if (!shortcutEl || !browser.commands) return;
+  if (!shortcutEl) return;
+
+  const api = typeof browser !== "undefined" ? browser : chrome;
+
+  const osNames = {
+    mac: "macOS",
+    win: "Windows",
+    linux: "Linux",
+    cros: "ChromeOS",
+    android: "Android",
+    openbsd: "OpenBSD"
+  };
+
+  let osKey = "";
   try {
-    const commands = await browser.commands.getAll();
-    const cmd = commands.find(
-      (c) => c.name !== "_execute_action" && c.name !== "_execute_browser_action"
-    ) || commands[0];
-    shortcutEl.textContent = (cmd && cmd.shortcut)
-      ? cmd.shortcut
-      : "Sin asignar (configúralo en about:addons)";
+    if (api && api.runtime && api.runtime.getPlatformInfo) {
+      const info = await api.runtime.getPlatformInfo();
+      osKey = (info && info.os) ? info.os : "";
+    }
   } catch (e) {
-    // Si falla la consulta, mantiene el texto por defecto
+    // Continúa sin etiqueta de sistema operativo
+  }
+
+  if (labelEl && osNames[osKey]) {
+    labelEl.textContent = `Atajo de teclado actual (${osNames[osKey]}):`;
+  }
+
+  try {
+    if (api && api.commands && api.commands.getAll) {
+      const commands = await api.commands.getAll();
+      const cmd = commands.find(
+        (c) => c.name !== "_execute_action" && c.name !== "_execute_browser_action"
+      ) || commands[0];
+
+      if (cmd) {
+        shortcutEl.textContent = cmd.shortcut
+          ? cmd.shortcut.replace(/\+/g, " + ")
+          : "Sin asignar (configúralo en about:addons)";
+        return;
+      }
+    }
+  } catch (e) {
+    // Pasa al respaldo por sistema operativo
+  }
+
+  if (osKey === "win") {
+    shortcutEl.textContent = "Ctrl + Shift + Y";
+  } else if (osKey === "mac") {
+    shortcutEl.textContent = "Alt + Shift + T";
+  } else {
+    shortcutEl.textContent = "macOS: Alt + Shift + T · Windows: Ctrl + Shift + Y";
   }
 })();

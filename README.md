@@ -45,11 +45,12 @@ This extension is completely free and operates under a **Bring Your Own Key (BYO
 ### Usage
 
 1. Highlight any word or phrase on a webpage.
-2. Press **`Alt + Shift + T`** For Mac.
-3. Press **`Ctrl + Shift + Y`** For Windows.
-4. Press `Esc` or click outside the popup to close it.
+2. Press **`Alt + Shift + T`** on **macOS** or **`Ctrl + Shift + Y`** on **Windows**.
+3. Press `Esc` or click outside the popup to close it.
 
-To customize the keyboard shortcut in Firefox, open `about:addons`, click the gear icon in the top right, and select **Manage Extension Shortcuts**.
+The settings page automatically displays your active OS shortcut. To customize it in Firefox, open `about:addons`, click the gear icon in the top right, and select **Manage Extension Shortcuts**.
+
+> **Troubleshooting `NetworkError` on first setup:** In Firefox Manifest V3, host permissions may start disabled. Open `about:addons` → **Context Translator** → **Permissions** and enable access for `api-free.deepl.com` and `api.deepl.com`.
 
 ### Privacy & Permissions
 
@@ -104,11 +105,12 @@ La extensión es totalmente gratuita y funciona con tu propia clave personal de 
 ### Uso
 
 1. Subraya cualquier palabra o frase en una página web.
-2. Pulsa **`Alt + Shift + T`** Para Mac.
-3. Pulsa **`Ctrl + Shift + Y`** Para Windows.
-4. Pulsa `Esc` o haz clic fuera de la ventana emergente para cerrarla.
+2. Pulsa **`Alt + Shift + T`** en **macOS** o **`Ctrl + Shift + Y`** en **Windows**.
+3. Pulsa `Esc` o haz clic fuera de la ventana emergente para cerrarla.
 
-Puedes cambiar el atajo de teclado en cualquier momento desde `about:addons` (icono del engranaje arriba a la derecha → *Administrar atajos de extensiones*).
+La página de configuración detecta automáticamente tu sistema operativo y muestra el atajo activo. Puedes cambiarlo en cualquier momento desde `about:addons` (icono del engranaje arriba a la derecha → *Administrar atajos de extensiones*).
+
+> **Solución rápida si aparece `NetworkError`:** En Firefox Manifest V3 los permisos de dominio pueden venir desactivados inicialmente. Abre `about:addons` → **Context Translator** → **Permisos** y activa el acceso para `api-free.deepl.com` y `api.deepl.com`.
 
 ### Privacidad y permisos
 

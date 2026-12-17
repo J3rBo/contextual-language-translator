@@ -3,6 +3,8 @@ const api = globalThis.browser ?? globalThis.chrome;
 const form = document.getElementById("settings-form");
 const apiKeyInput = document.getElementById("api-key");
 const targetLangSelect = document.getElementById("target-lang");
+const modelTypeSelect = document.getElementById("model-type");
+const formalitySelect = document.getElementById("formality");
 const toggleKeyBtn = document.getElementById("toggle-key");
 const clearCacheBtn = document.getElementById("clear-cache");
 const statusEl = document.getElementById("status");
@@ -13,12 +15,22 @@ function setStatus(message, isError = false) {
 }
 
 async function loadSettings() {
-  const { deeplApiKey = "", targetLang = "ES" } = await api.storage.local.get([
+  const {
+    deeplApiKey = "",
+    targetLang = "ES",
+    modelType = "prefer_quality_optimized",
+    formality = "default"
+  } = await api.storage.local.get([
     "deeplApiKey",
-    "targetLang"
+    "targetLang",
+    "modelType",
+    "formality"
   ]);
+
   apiKeyInput.value = deeplApiKey;
   targetLangSelect.value = targetLang;
+  if (modelTypeSelect) modelTypeSelect.value = modelType;
+  if (formalitySelect) formalitySelect.value = formality;
 }
 
 toggleKeyBtn.addEventListener("click", () => {
@@ -32,8 +44,10 @@ form.addEventListener("submit", async (event) => {
 
   const deeplApiKey = apiKeyInput.value.trim();
   const targetLang = targetLangSelect.value;
+  const modelType = modelTypeSelect ? modelTypeSelect.value : "prefer_quality_optimized";
+  const formality = formalitySelect ? formalitySelect.value : "default";
 
-  await api.storage.local.set({ deeplApiKey, targetLang });
+  await api.storage.local.set({ deeplApiKey, targetLang, modelType, formality });
 
   if (!deeplApiKey) {
     setStatus("Configuración guardada (sin clave API).", true);
@@ -67,8 +81,6 @@ loadSettings();
   const labelEl = document.getElementById("shortcut-label");
   const shortcutEl = document.getElementById("current-shortcut");
   if (!shortcutEl) return;
-
-  const api = typeof browser !== "undefined" ? browser : chrome;
 
   const osNames = {
     mac: "macOS",

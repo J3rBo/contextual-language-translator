@@ -2,6 +2,18 @@ const api = globalThis.browser ?? globalThis.chrome;
 
 const CACHE_KEY = "translationCache";
 const MAX_CACHE_ENTRIES = 100;
+const MAX_CONTEXT_CHARS = 2000;
+
+const ALLOWED_MODELS = new Set([
+  "prefer_quality_optimized",
+  "latency_optimized"
+]);
+
+const ALLOWED_FORMALITIES = new Set([
+  "default",
+  "prefer_more",
+  "prefer_less"
+]);
 
 function getDeepLBaseUrl(apiKey) {
   return apiKey.trim().endsWith(":fx")
@@ -9,9 +21,17 @@ function getDeepLBaseUrl(apiKey) {
     : "https://api.deepl.com";
 }
 
-function buildCacheKey(targetLang, text, context) {
-  const normalizedContext = (context || "").trim().slice(0, 300);
-  return `${targetLang}::${text.trim()}::${normalizedContext}`;
+function hashString(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function buildCacheKey(targetLang, modelType, formality, text, context) {
+  const contextHash = context ? hashString(context) : "nocontext";
+  return `${targetLang}::${modelType}::${formality}::${text.trim()}::${contextHash}`;
 }
 
 async function getFromCache(cacheKey) {
@@ -41,9 +61,16 @@ async function saveToCache(cacheKey, entry) {
 }
 
 async function translateWithDeepL(text, context) {
-  const { deeplApiKey = "", targetLang = "ES" } = await api.storage.local.get([
+  const {
+    deeplApiKey = "",
+    targetLang = "ES",
+    modelType = "prefer_quality_optimized",
+    formality = "default"
+  } = await api.storage.local.get([
     "deeplApiKey",
-    "targetLang"
+    "targetLang",
+    "modelType",
+    "formality"
   ]);
 
   const cleanKey = deeplApiKey.trim();
@@ -55,9 +82,30 @@ async function translateWithDeepL(text, context) {
     };
   }
 
-  const cleanText = text.trim();
-  const cleanContext = (context || "").trim();
-  const cacheKey = buildCacheKey(targetLang, cleanText, cleanContext);
+  const cleanText = (text || "").trim();
+  if (!cleanText) {
+    return {
+      ok: false,
+      code: "EMPTY_TEXT",
+      error: "No hay texto seleccionado para traducir."
+    };
+  }
+
+  const safeModelType = ALLOWED_MODELS.has(modelType)
+    ? modelType
+    : "prefer_quality_optimized";
+  const safeFormality = ALLOWED_FORMALITIES.has(formality)
+    ? formality
+    : "default";
+
+  const boundedContext = (context || "").trim().slice(0, MAX_CONTEXT_CHARS);
+  const cacheKey = buildCacheKey(
+    targetLang,
+    safeModelType,
+    safeFormality,
+    cleanText,
+    boundedContext
+  );
 
   const cachedResult = await getFromCache(cacheKey);
   if (cachedResult) {
@@ -72,11 +120,16 @@ async function translateWithDeepL(text, context) {
   const payload = {
     text: [cleanText],
     target_lang: targetLang,
+    model_type: safeModelType,
     show_billed_characters: true
   };
 
-  if (cleanContext && cleanContext !== cleanText) {
-    payload.context = cleanContext.slice(0, 2000);
+  if (safeFormality !== "default") {
+    payload.formality = safeFormality;
+  }
+
+  if (boundedContext && boundedContext !== cleanText) {
+    payload.context = boundedContext;
   }
 
   let response;
@@ -99,6 +152,7 @@ async function translateWithDeepL(text, context) {
 
   if (!response.ok) {
     const errorMessages = {
+      400: "Petición no válida para DeepL (400). Revisa el idioma de destino o los ajustes de traducción.",
       403: "Clave API rechazada (403). Verifica que sea correcta y que las claves gratuitas terminen en :fx.",
       429: "Demasiadas peticiones a DeepL (429). Espera unos segundos e inténtalo de nuevo.",
       456: "Has agotado tu cuota mensual de DeepL API (456)."
@@ -126,6 +180,8 @@ async function translateWithDeepL(text, context) {
     detectedSourceLang: translation.detected_source_language || "AUTO",
     targetLang,
     usedContext: Boolean(payload.context),
+    modelTypeUsed: translation.model_type_used || safeModelType,
+    formality: safeFormality,
     billedCharacters: translation.billed_characters ?? cleanText.length,
     sourceName: cleanKey.endsWith(":fx") ? "DeepL API Free" : "DeepL API Pro"
   };

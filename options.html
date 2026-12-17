@@ -163,7 +163,28 @@
         </optgroup>
       </select>
     </div>
+<div class="field">
+      <label for="model-type">Modelo de traducción (DeepL)</label>
+      <select id="model-type">
+        <option value="prefer_quality_optimized">Máxima calidad lingüística (recomendado)</option>
+        <option value="latency_optimized">Clásico (mayor velocidad)</option>
+      </select>
+      <div class="hint">
+        Usa los modelos de mayor precisión de DeepL cuando están disponibles para el par de idiomas, con respaldo automático si no aplica.
+      </div>
+    </div>
 
+    <div class="field">
+      <label for="formality">Registro de formalidad</label>
+      <select id="formality">
+        <option value="default">Automático (por defecto)</option>
+        <option value="prefer_more">Más formal (usted / registro cuidado)</option>
+        <option value="prefer_less">Más informal (tú / coloquial)</option>
+      </select>
+      <div class="hint">
+        Se aplica en los idiomas compatibles con DeepL (como español, alemán, francés, italiano o portugués) y se ignora sin error en el resto.
+      </div>
+    </div>
     <div class="buttons">
       <button class="primary" type="submit">Guardar y verificar clave</button>
       <button id="clear-cache" type="button">Limpiar caché</button>

@@ -51,6 +51,11 @@ This extension is completely free and operates under a **Bring Your Own Key (BYO
 The settings page automatically displays your active OS shortcut. To customize it in Firefox, open `about:addons`, click the gear icon in the top right, and select **Manage Extension Shortcuts**.
 
 > **Troubleshooting `NetworkError` on first setup:** In Firefox Manifest V3, host permissions may start disabled. Open `about:addons` → **Context Translator** → **Permissions** and enable access for `api-free.deepl.com` and `api.deepl.com`.
+>
+> ### What's included (v1.3.0)
+- **3-paragraph contextual window:** Sends the previous, current, and next paragraphs (up to 2,000 chars) as unbilled DeepL context to improve disambiguation in long-form reading.
+- **Quality & formality controls:** Choose between DeepL's quality-optimized or classic models (`prefer_quality_optimized` / `latency_optimized`) and set your preferred formality register (`default`, `prefer_more`, `prefer_less`) directly in Settings.
+- **Full-sentence expansion (`F`):** When translating a single word or expression, click **Traducir frase completa** or press `F` while the popup is open to translate the entire sentence in context without re-selecting text.
 
 ### Privacy & Permissions
 
@@ -111,6 +116,11 @@ La extensión es totalmente gratuita y funciona con tu propia clave personal de 
 La página de configuración detecta automáticamente tu sistema operativo y muestra el atajo activo. Puedes cambiarlo en cualquier momento desde `about:addons` (icono del engranaje arriba a la derecha → *Administrar atajos de extensiones*).
 
 > **Solución rápida si aparece `NetworkError`:** En Firefox Manifest V3 los permisos de dominio pueden venir desactivados inicialmente. Abre `about:addons` → **Context Translator** → **Permisos** y activa el acceso para `api-free.deepl.com` y `api.deepl.com`.
+>
+> ### Funcionalidades destacadas (v1.3.0)
+- **Ventana de contexto de 3 párrafos:** Envía automáticamente el párrafo anterior, el actual y el posterior (hasta 2.000 caracteres) como contexto sin coste de cuota en DeepL para mejorar la precisión en artículos largos.
+- **Control de modelo y formalidad:** Permite elegir entre máxima calidad lingüística o modo clásico (`prefer_quality_optimized` / `latency_optimized`) y ajustar el trato formal o informal directamente desde la configuración.
+- **Traducción de frase completa (`F`):** Al traducir una palabra o expresión aislada, pulsa **Traducir frase completa** o la tecla `F` con el pop-up abierto para ver la oración entera traducida sin volver a subrayar.
 
 ### Privacidad y permisos
 

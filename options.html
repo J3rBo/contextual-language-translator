@@ -7,215 +7,863 @@
   <style>
     :root {
       color-scheme: light dark;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --surface-alt: #f3efe6;
+      --ink: #18181b;
+      --muted: #52525b;
+      --border: #d8d2c5;
+      --border-strong: #18181b;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: #e0f2fe;
+      --accent-ink: #0c4a6e;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --warn-ink: #78350f;
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --shadow: 0 2px 0 rgba(24, 24, 27, 0.08);
+      --modal-shadow: 0 20px 50px rgba(24, 24, 27, 0.28);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121215;
+        --surface: #1b1b20;
+        --surface-alt: #24242b;
+        --ink: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #32323c;
+        --border-strong: #52525b;
+        --accent: #0284c7;
+        --accent-hover: #0ea5e9;
+        --accent-soft: #0c4a6e;
+        --accent-ink: #bae6fd;
+        --warn-bg: #2e2008;
+        --warn-border: #b45309;
+        --warn-ink: #fde68a;
+        --ok: #4ade80;
+        --ok-bg: #052e16;
+        --err: #fca5a5;
+        --err-bg: #3b1114;
+        --shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+        --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      max-width: 560px;
-      margin: 40px auto;
-      padding: 0 20px;
-      line-height: 1.5;
+      margin: 0;
+      padding: 32px 20px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
     }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
     h1 {
-      font-size: 20px;
-      margin-bottom: 6px;
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.01em;
     }
+
     .subtitle {
-      font-size: 13px;
-      opacity: 0.75;
-      margin-top: 0;
-      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
     }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px 0;
+    }
+
     .field {
       margin-bottom: 18px;
     }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
     label {
       display: block;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
+
     input[type="password"],
     input[type="text"],
     select {
       width: 100%;
-      padding: 9px 10px;
-      border-radius: 6px;
-      border: 1px solid #a1a1aa;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
       font-size: 14px;
-      box-sizing: border-box;
+      transition: border-color 0.15s ease;
     }
+
+    input[type="password"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
     .key-row {
       display: flex;
       gap: 8px;
     }
+
+    .key-row input {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
     .hint {
       font-size: 12px;
-      opacity: 0.75;
-      margin-top: 5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
     }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sync-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    .sync-box input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sync-box label {
+      margin: 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sync-box .hint {
+      margin-top: 3px;
+    }
+
     .buttons {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       margin-top: 20px;
+      align-items: center;
     }
-    button {
-      padding: 9px 14px;
-      border-radius: 6px;
-      border: 1px solid #71717a;
+
+    button,
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
       cursor: pointer;
+      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 600;
-      background: transparent;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
     }
-    button.primary {
-      background: #0284c7;
-      border-color: #0284c7;
+
+    button:hover,
+    .btn-link:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    button.primary,
+    .btn-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
     }
-    #status {
-      margin-top: 16px;
+
+    button.primary:hover,
+    .btn-link.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: var(--border);
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    #status,
+    #wiz-status {
+      margin-top: 14px;
       font-size: 13px;
       min-height: 20px;
-    }
-    .ok { color: #15803d; }
-    .err { color: #b91c1c; }
-    .box {
-      margin-top: 28px;
-      padding: 12px 14px;
       border-radius: 8px;
-      border: 1px solid #d4d4d8;
-      font-size: 13px;
     }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-    }
-    .help-box {
-      margin-top: 14px;
-    }
-    .help-box summary {
-      cursor: pointer;
+
+    .ok {
+      color: var(--ok);
       font-weight: 600;
     }
-    .help-box ol {
-      margin: 10px 0 4px;
-      padding-left: 18px;
+
+    .err {
+      color: var(--err);
+      font-weight: 600;
     }
+
+    code,
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .shortcut-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    /* Caja de prueba contextual */
+    .sample-box {
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .sample-box p {
+      margin: 0 0 8px 0;
+    }
+
+    .sample-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .sample-highlight {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .sandbox-result {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+
+    .sandbox-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .sandbox-translation {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 2px 0 8px 0;
+    }
+
+    .sandbox-sentence {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .sandbox-sentence-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Guía NetworkError plegable */
+    .help-box {
+      padding: 14px 18px;
+    }
+
+    .help-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .help-box ol {
+      margin: 12px 0 4px;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+
     .help-box li {
       margin-bottom: 8px;
     }
+
     .help-box li:last-child {
       margin-bottom: 0;
+    }
+
+    /* Ventana modal del asistente de 4 pasos */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(24, 24, 27, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--modal-shadow);
+      padding: 22px 24px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .step-counter {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: var(--accent);
+      transition: width 0.22s ease;
+    }
+
+    .wizard-step[hidden] {
+      display: none;
+    }
+
+    .modal h2 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.25;
+      margin: 0 0 10px 0;
+    }
+
+    .modal p {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+    }
+
+    .callout {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 13px;
+      margin: 14px 0;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .step-list {
+      margin: 12px 0 16px;
+      padding-left: 20px;
+      font-size: 13.5px;
+    }
+
+    .step-list li {
+      margin-bottom: 9px;
+    }
+
+    .external-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
     }
   </style>
 </head>
 <body>
-  <h1>Context Translator (DeepL)</h1>
-  <p class="subtitle">Traducción contextual por párrafo con verificación en WordReference, Linguee, Wiktionary y DLE.</p>
-
-  <form id="settings-form">
-    <div class="field">
-      <label for="api-key">Clave de DeepL API (Free o Pro)</label>
-      <div class="key-row">
-        <input id="api-key" type="password" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx" autocomplete="off" />
-        <button id="toggle-key" type="button">Mostrar</button>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <span class="brand-kicker">Context Translator · v1.4.0</span>
+        <h1>Configuración de DeepL</h1>
+        <p class="subtitle">Traducción contextual por párrafos directamente desde tu navegador, sin intermediarios.</p>
       </div>
-      <div class="hint">
-        Las claves gratuitas de DeepL API Free terminan en <code>:fx</code> y se guardan solo en el almacenamiento local de tu navegador.
+      <button id="open-wizard-btn" class="ghost" type="button">Asistente de inicio</button>
+    </header>
+
+    <section class="card" aria-label="Preferencias principales">
+      <form id="settings-form">
+        <div class="field">
+          <label for="api-key">Clave de DeepL API (Free o Pro)</label>
+          <div class="key-row">
+            <input id="api-key" type="password" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx" autocomplete="off" />
+            <button id="toggle-key" type="button">Mostrar</button>
+          </div>
+          <div class="hint">
+            Las claves gratuitas de DeepL API Free terminan en <code>:fx</code> y disponen de 500.000 caracteres mensuales sin coste.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="target-lang">Idioma de destino</label>
+          <select id="target-lang">
+            <optgroup label="Más habituales">
+              <option value="ES">Español (ES)</option>
+              <option value="EN-GB">Inglés británico (EN-GB)</option>
+              <option value="EN-US">Inglés estadounidense (EN-US)</option>
+              <option value="FR">Francés (FR)</option>
+              <option value="DE">Alemán (DE)</option>
+              <option value="IT">Italiano (IT)</option>
+              <option value="PT-PT">Portugués europeo (PT-PT)</option>
+              <option value="PT-BR">Portugués brasileño (PT-BR)</option>
+            </optgroup>
+            <optgroup label="Europa y Oriente Medio">
+              <option value="AR">Árabe (AR)</option>
+              <option value="CS">Checo (CS)</option>
+              <option value="DA">Danés (DA)</option>
+              <option value="EL">Griego (EL)</option>
+              <option value="FI">Finés (FI)</option>
+              <option value="HU">Húngaro (HU)</option>
+              <option value="NB">Noruego (NB)</option>
+              <option value="NL">Neerlandés (NL)</option>
+              <option value="PL">Polaco (PL)</option>
+              <option value="RO">Rumano (RO)</option>
+              <option value="RU">Ruso (RU)</option>
+              <option value="SV">Sueco (SV)</option>
+              <option value="TR">Turco (TR)</option>
+              <option value="UK">Ucraniano (UK)</option>
+            </optgroup>
+            <optgroup label="Asia">
+              <option value="ZH">Chino simplificado (ZH)</option>
+              <option value="KO">Coreano (KO)</option>
+              <option value="ID">Indonesio (ID)</option>
+              <option value="JA">Japonés (JA)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="model-type">Modelo de traducción (DeepL)</label>
+            <select id="model-type">
+              <option value="prefer_quality_optimized">Máxima calidad lingüística (recomendado)</option>
+              <option value="latency_optimized">Clásico (mayor velocidad)</option>
+            </select>
+            <div class="hint">
+              Usa los modelos de mayor precisión de DeepL con respaldo automático si no aplica al par.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="formality">Registro de formalidad</label>
+            <select id="formality">
+              <option value="default">Automático (por defecto)</option>
+              <option value="prefer_more">Más formal (usted / registro cuidado)</option>
+              <option value="prefer_less">Más informal (tú / coloquial)</option>
+            </select>
+            <div class="hint">
+              Se aplica en idiomas compatibles (ES, DE, FR, IT, PT…) y se ignora sin error en el resto.
+            </div>
+          </div>
+        </div>
+
+        <div class="sync-box">
+          <input id="sync-enabled" type="checkbox" />
+          <div>
+            <label for="sync-enabled">Sincronizar clave y ajustes con Firefox Sync</label>
+            <div class="hint">
+              Guarda tu clave y preferencias cifradas en tu cuenta de Mozilla para no volver a introducirlas en otros equipos (macOS / Windows). La caché de traducciones permanece siempre solo en local.
+            </div>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button id="save-btn" class="primary" type="submit">Guardar y verificar clave</button>
+          <button id="clear-cache" type="button">Limpiar caché local</button>
+        </div>
+      </form>
+
+      <div id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="sandbox-section" aria-label="Zona de prueba contextual">
+      <h2 class="card-title">Prueba rápida en vivo</h2>
+      <p class="card-desc">
+        Comprueba cómo el contexto de párrafos resuelve el sentido exacto de una palabra ambigua sin salir de esta pestaña. También puedes pulsar tu atajo de teclado aquí mismo.
+      </p>
+
+      <div class="sample-box" id="sandbox-passage">
+        <p>The port terminal scheduled maintenance for its container equipment early Monday morning.</p>
+        <p>Operators inspected the giant <mark class="sample-highlight" id="sandbox-word">crane</mark> before the vessel arrived at the berth.</p>
       </div>
-    </div>
 
-    <div class="field">
-      <label for="target-lang">Idioma de destino</label>
-      <select id="target-lang">
-        <optgroup label="Más habituales">
-          <option value="ES">Español (ES)</option>
-          <option value="EN-GB">Inglés británico (EN-GB)</option>
-          <option value="EN-US">Inglés estadounidense (EN-US)</option>
-          <option value="FR">Francés (FR)</option>
-          <option value="DE">Alemán (DE)</option>
-          <option value="IT">Italiano (IT)</option>
-          <option value="PT-PT">Portugués europeo (PT-PT)</option>
-          <option value="PT-BR">Portugués brasileño (PT-BR)</option>
-        </optgroup>
-        <optgroup label="Europa y Oriente Medio">
-          <option value="AR">Árabe (AR)</option>
-          <option value="CS">Checo (CS)</option>
-          <option value="DA">Danés (DA)</option>
-          <option value="EL">Griego (EL)</option>
-          <option value="FI">Finés (FI)</option>
-          <option value="HU">Húngaro (HU)</option>
-          <option value="NB">Noruego (NB)</option>
-          <option value="NL">Neerlandés (NL)</option>
-          <option value="PL">Polaco (PL)</option>
-          <option value="RO">Rumano (RO)</option>
-          <option value="RU">Ruso (RU)</option>
-          <option value="SV">Sueco (SV)</option>
-          <option value="TR">Turco (TR)</option>
-          <option value="UK">Ucraniano (UK)</option>
-        </optgroup>
-        <optgroup label="Asia">
-          <option value="ZH">Chino simplificado (ZH)</option>
-          <option value="KO">Coreano (KO)</option>
-          <option value="ID">Indonesio (ID)</option>
-          <option value="JA">Japonés (JA)</option>
-        </optgroup>
-      </select>
-    </div>
-<div class="field">
-      <label for="model-type">Modelo de traducción (DeepL)</label>
-      <select id="model-type">
-        <option value="prefer_quality_optimized">Máxima calidad lingüística (recomendado)</option>
-        <option value="latency_optimized">Clásico (mayor velocidad)</option>
-      </select>
-      <div class="hint">
-        Usa los modelos de mayor precisión de DeepL cuando están disponibles para el par de idiomas, con respaldo automático si no aplica.
+      <div class="buttons" style="margin-top: 0;">
+        <button id="sandbox-test-btn" class="primary" type="button">Probar traducción contextual</button>
+        <button id="sandbox-sentence-btn" type="button">Traducir frase completa <span class="kbd">F</span></button>
       </div>
-    </div>
 
-    <div class="field">
-      <label for="formality">Registro de formalidad</label>
-      <select id="formality">
-        <option value="default">Automático (por defecto)</option>
-        <option value="prefer_more">Más formal (usted / registro cuidado)</option>
-        <option value="prefer_less">Más informal (tú / coloquial)</option>
-      </select>
-      <div class="hint">
-        Se aplica en los idiomas compatibles con DeepL (como español, alemán, francés, italiano o portugués) y se ignora sin error en el resto.
+      <div id="sandbox-result" class="sandbox-result" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="Atajo de teclado">
+      <div class="shortcut-bar">
+        <div>
+          <strong id="shortcut-label">Atajo de teclado actual:</strong>
+          <code id="current-shortcut">macOS: Alt + Shift + T · Windows: Ctrl + Shift + Y</code>
+        </div>
+        <span class="hint" style="margin: 0;">Con el pop-up abierto, pulsa <span class="kbd">F</span> para traducir la frase completa.</span>
       </div>
-    </div>
-    <div class="buttons">
-      <button class="primary" type="submit">Guardar y verificar clave</button>
-      <button id="clear-cache" type="button">Limpiar caché</button>
-    </div>
-  </form>
+      <p class="hint" style="margin-top: 10px;">
+        Para cambiar el atajo en Firefox, abre <code>about:addons</code>, pulsa el icono del engranaje arriba a la derecha y elige <em>Administrar atajos de extensiones</em>.
+      </p>
+    </section>
 
-  <div id="status" role="status" aria-live="polite"></div>
-
-  <div class="box">
-    <strong id="shortcut-label">Atajo de teclado actual:</strong>
-    <code id="current-shortcut">macOS: Alt + Shift + T · Windows: Ctrl + Shift + Y</code><br />
-    Si prefieres otra combinación en Firefox, ve a <code>about:addons</code>, pulsa el icono del engranaje arriba a la derecha y selecciona <em>Administrar atajos de extensiones</em>.
+    <details class="card help-box">
+      <summary>¿Fallo de red (NetworkError) al verificar tu clave API?</summary>
+      <ol>
+        <li>
+          <strong>Concede los permisos de DeepL en Firefox:</strong>
+          al pulsar <em>Guardar y verificar clave</em> la extensión los solicita en 1 clic. Si los rechazaste antes, abre <code>about:addons</code> → <em>Context Translator</em> → <strong>Permisos</strong> y activa <code>api-free.deepl.com</code> y <code>api.deepl.com</code>.
+        </li>
+        <li>
+          <strong>Revisa el formato de tu clave:</strong>
+          pulsa <strong>Mostrar</strong> y confirma que no hay espacios sobrantes y que termina exactamente en <code>:fx</code> si usas DeepL API Free.
+        </li>
+        <li>
+          <strong>Descarta bloqueos de red o VPN:</strong>
+          abre <code>https://api-free.deepl.com/v2/usage</code> en una pestaña nueva para confirmar que tu red o proxy permite llegar a DeepL.
+        </li>
+      </ol>
+    </details>
   </div>
 
-  <details class="box help-box" open>
-    <summary>¿Fallo de red (NetworkError) al verificar tu clave API?</summary>
-    <ol>
-      <li>
-        <strong>Activa los permisos de DeepL en Firefox (causa más habitual):</strong>
-        abre <code>about:addons</code>, haz clic en <em>Context Translator</em>, entra en la pestaña <strong>Permisos</strong> (o <em>Permisos y datos</em>) y activa el acceso para <code>api-free.deepl.com</code> y <code>api.deepl.com</code>.
-      </li>
-      <li>
-        <strong>Comprueba el formato de tu clave:</strong>
-        pulsa <strong>Mostrar</strong> y verifica que no haya espacios sobrantes al principio o al final, y que termine exactamente en <code>:fx</code> si utilizas una cuenta gratuita (DeepL API Free).
-      </li>
-      <li>
-        <strong>Descarta bloqueos de red o VPN:</strong>
-        si navegas tras una red corporativa, proxy, VPN o antivirus con inspección HTTPS, abre <code>https://api-free.deepl.com/v2/usage</code> en una pestaña nueva para confirmar que tu conexión llega al servidor de DeepL.
-      </li>
-    </ol>
-  </details>
+  <!-- Asistente guiado de bienvenida en 4 pasos -->
+  <div id="wizard-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wizard-heading" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <span id="wizard-step-counter" class="step-counter">Paso 1 de 4</span>
+        <button id="wizard-close" class="ghost" type="button" aria-label="Cerrar asistente">Cerrar ✕</button>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="wizard-progress-bar" class="progress-fill"></div>
+      </div>
+
+      <!-- Paso 1 -->
+      <div class="wizard-step" data-wizard-step="1">
+        <h2 id="wizard-heading">Traduce con contexto real en 2 minutos</h2>
+        <p>
+          <strong>Context Translator</strong> envía hasta 3 párrafos alrededor de tu selección directamente desde Firefox a DeepL, sin servidores intermedios ni rastreadores.
+        </p>
+        <p>
+          Para funcionar con total privacidad utiliza tu propia clave gratuita de <strong>DeepL API Free</strong> (500.000 caracteres al mes, equivalente a cientos de artículos).
+        </p>
+
+        <div class="callout">
+          <strong>Transparencia antes de empezar (tarjeta bancaria):</strong>
+          DeepL pide una tarjeta al crear tu cuenta gratuita únicamente como verificación antifraude. El plan <em>API Free</em> tiene un límite estricto mensual y <strong>nunca realiza cobros automáticos</strong> salvo que tú cambies manualmente a Pro.
+        </div>
+
+        <div class="modal-footer">
+          <button id="wiz-has-key-btn" type="button">Ya tengo mi clave API</button>
+          <div class="modal-footer-right">
+            <button id="wiz-start-btn" class="primary" type="button">Empezar (2 min) →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2 -->
+      <div class="wizard-step" data-wizard-step="2" hidden>
+        <h2>Consigue tu clave gratuita de DeepL</h2>
+        <p>Esta pestaña permanecerá abierta mientras creas o copias tu clave en DeepL:</p>
+
+        <ol class="step-list">
+          <li>Abre <strong>DeepL API Free</strong> y crea tu cuenta eligiendo el plan <strong>Gratuito (0 €/mes)</strong>.</li>
+          <li>Una vez dentro, entra en tu sección de <strong>Claves API</strong> (<em>Cuenta → Claves API</em>).</li>
+          <li>Copia la clave de autenticación: verás que termina en <code>:fx</code>.</li>
+          <li>Vuelve a esta pestaña y pulsa <strong>Ya la he copiado</strong>.</li>
+        </ol>
+
+        <div class="external-actions">
+          <a class="btn-link primary" href="https://www.deepl.com/pro-api" target="_blank" rel="noopener noreferrer">1. Crear cuenta DeepL API Free ↗</a>
+          <a class="btn-link" href="https://www.deepl.com/your-account/keys" target="_blank" rel="noopener noreferrer">2. Abrir mis Claves API ↗</a>
+        </div>
+
+        <div class="modal-footer">
+          <button id="wiz-back-2" type="button">← Atrás</button>
+          <div class="modal-footer-right">
+            <button id="wiz-next-2" class="primary" type="button">Ya la he copiado →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 3 -->
+      <div class="wizard-step" data-wizard-step="3" hidden>
+        <h2>Pega tu clave y conecta en 1 clic</h2>
+        <p>
+          Al pulsar <strong>Conectar con DeepL</strong>, Firefox te mostrará un único aviso para permitir el acceso a DeepL. Acepta y verificaremos tu cuenta automáticamente.
+        </p>
+
+        <div class="field">
+          <label for="wiz-api-key">Tu clave de DeepL API</label>
+          <div class="key-row">
+            <input id="wiz-api-key" type="password" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx" autocomplete="off" />
+            <button id="wiz-toggle-key" type="button">Mostrar</button>
+          </div>
+          <div id="wiz-key-hint" class="hint">
+            Pega la clave completa sin espacios. Las claves gratuitas terminan en <code>:fx</code>.
+          </div>
+        </div>
+
+        <div class="sync-box">
+          <input id="wiz-sync-enabled" type="checkbox" checked />
+          <div>
+            <label for="wiz-sync-enabled">Sincronizar con Firefox Sync (recomendado)</label>
+            <div class="hint">
+              Evita volver a introducir tu clave al usar otro ordenador (macOS / Windows) o reinstalar Firefox.
+            </div>
+          </div>
+        </div>
+
+        <div id="wiz-status" role="status" aria-live="polite"></div>
+
+        <div class="modal-footer">
+          <button id="wiz-back-3" type="button">← Atrás</button>
+          <div class="modal-footer-right">
+            <button id="wiz-connect-btn" class="primary" type="button">Conectar con DeepL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 4 -->
+      <div class="wizard-step" data-wizard-step="4" hidden>
+        <h2>¡Conectado! Elige tu idioma y haz tu primera prueba</h2>
+
+        <div class="field">
+          <label for="wiz-target-lang">¿A qué idioma quieres traducir?</label>
+          <select id="wiz-target-lang">
+            <option value="ES">Español (ES)</option>
+          </select>
+        </div>
+
+        <div class="shortcut-bar" style="margin-bottom: 14px;">
+          <div>
+            <strong id="wiz-shortcut-label">Tu atajo en cualquier web:</strong>
+            <code id="wiz-current-shortcut">Alt + Shift + T</code>
+          </div>
+          <span class="hint" style="margin: 0;">Pulsa <span class="kbd">F</span> en el pop-up para la frase entera.</span>
+        </div>
+
+        <div class="sample-box" id="wiz-sample-passage">
+          <p>The port terminal scheduled maintenance for its container equipment early Monday morning.</p>
+          <p>Operators inspected the giant <mark class="sample-highlight" id="wiz-sample-word">crane</mark> before the vessel arrived at the berth.</p>
+        </div>
+
+        <div class="buttons" style="margin-top: 0;">
+          <button id="wiz-test-btn" class="primary" type="button">Probar traducción contextual</button>
+          <button id="wiz-sentence-btn" type="button">Probar frase completa <span class="kbd">F</span></button>
+        </div>
+
+        <div id="wiz-test-result" class="sandbox-result" hidden aria-live="polite"></div>
+
+        <div class="modal-footer">
+          <button id="wiz-back-4" type="button">← Atrás</button>
+          <div class="modal-footer-right">
+            <button id="wiz-finish-btn" class="primary" type="button">Listo, empezar a usar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="options.js"></script>
 </body>

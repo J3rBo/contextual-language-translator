@@ -4,6 +4,13 @@ const CACHE_KEY = "translationCache";
 const MAX_CACHE_ENTRIES = 100;
 const MAX_CONTEXT_CHARS = 2000;
 
+const SETTING_KEYS = [
+  "deeplApiKey",
+  "targetLang",
+  "modelType",
+  "formality"
+];
+
 const ALLOWED_MODELS = new Set([
   "prefer_quality_optimized",
   "latency_optimized"
@@ -34,6 +41,38 @@ function buildCacheKey(targetLang, modelType, formality, text, context) {
   return `${targetLang}::${modelType}::${formality}::${text.trim()}::${contextHash}`;
 }
 
+async function loadSettings() {
+  const localData = await api.storage.local.get([
+    "syncEnabled",
+    ...SETTING_KEYS
+  ]);
+
+  let syncData = {};
+  if (api.storage.sync && localData.syncEnabled !== false) {
+    try {
+      syncData = await api.storage.sync.get(SETTING_KEYS);
+    } catch {
+      syncData = {};
+    }
+  }
+
+  const useSync =
+    localData.syncEnabled === true ||
+    (localData.syncEnabled === undefined &&
+      Boolean(syncData.deeplApiKey) &&
+      !localData.deeplApiKey);
+
+  const primary = useSync ? syncData : localData;
+
+  return {
+    deeplApiKey: primary.deeplApiKey ?? localData.deeplApiKey ?? "",
+    targetLang: primary.targetLang ?? localData.targetLang ?? "ES",
+    modelType: primary.modelType ?? localData.modelType ?? "prefer_quality_optimized",
+    formality: primary.formality ?? localData.formality ?? "default",
+    syncEnabled: useSync
+  };
+}
+
 async function getFromCache(cacheKey) {
   const data = await api.storage.local.get(CACHE_KEY);
   const cache = data[CACHE_KEY] || {};
@@ -60,20 +99,11 @@ async function saveToCache(cacheKey, entry) {
   await api.storage.local.set({ [CACHE_KEY]: cache });
 }
 
-async function translateWithDeepL(text, context) {
-  const {
-    deeplApiKey = "",
-    targetLang = "ES",
-    modelType = "prefer_quality_optimized",
-    formality = "default"
-  } = await api.storage.local.get([
-    "deeplApiKey",
-    "targetLang",
-    "modelType",
-    "formality"
-  ]);
+async function translateWithDeepL(text, context, overrideTargetLang = "") {
+  const settings = await loadSettings();
+  const targetLang = (overrideTargetLang || settings.targetLang || "ES").trim();
 
-  const cleanKey = deeplApiKey.trim();
+  const cleanKey = (settings.deeplApiKey || "").trim();
   if (!cleanKey) {
     return {
       ok: false,
@@ -91,11 +121,11 @@ async function translateWithDeepL(text, context) {
     };
   }
 
-  const safeModelType = ALLOWED_MODELS.has(modelType)
-    ? modelType
+  const safeModelType = ALLOWED_MODELS.has(settings.modelType)
+    ? settings.modelType
     : "prefer_quality_optimized";
-  const safeFormality = ALLOWED_FORMALITIES.has(formality)
-    ? formality
+  const safeFormality = ALLOWED_FORMALITIES.has(settings.formality)
+    ? settings.formality
     : "default";
 
   const boundedContext = (context || "").trim().slice(0, MAX_CONTEXT_CHARS);
@@ -198,7 +228,7 @@ async function translateWithDeepL(text, context) {
 async function checkDeepLUsage(apiKey) {
   const cleanKey = (apiKey || "").trim();
   if (!cleanKey) {
-    return { ok: false, error: "Introduce una clave API antes de comprobarla." };
+    return { ok: false, code: "NO_API_KEY", error: "Introduce una clave API antes de comprobarla." };
   }
 
   const baseUrl = getDeepLBaseUrl(cleanKey);
@@ -213,8 +243,9 @@ async function checkDeepLUsage(apiKey) {
     if (!response.ok) {
       return {
         ok: false,
+        code: `HTTP_${response.status}`,
         error: response.status === 403
-          ? "Clave inválida (HTTP 403). Comprueba que la copiaste completa."
+          ? "Clave inválida (HTTP 403). Comprueba que la copiaste completa y que termina en :fx si es gratuita."
           : `Error HTTP ${response.status} al validar la clave.`
       };
     }
@@ -227,9 +258,19 @@ async function checkDeepLUsage(apiKey) {
       plan: cleanKey.endsWith(":fx") ? "Free" : "Pro"
     };
   } catch (err) {
-    return { ok: false, error: `No se pudo conectar con DeepL: ${err.message}` };
+    return {
+      ok: false,
+      code: "NETWORK_ERROR",
+      error: `No se pudo conectar con DeepL: ${err.message}`
+    };
   }
 }
+
+api.runtime.onInstalled.addListener((details) => {
+  if (details?.reason === "install") {
+    api.runtime.openOptionsPage();
+  }
+});
 
 api.action.onClicked.addListener(() => {
   api.runtime.openOptionsPage();
@@ -240,6 +281,16 @@ api.commands.onCommand.addListener(async (command) => {
 
   const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || !tab.url) return;
+
+  const optionsUrl = api.runtime.getURL("options.html");
+  if (tab.url.startsWith(optionsUrl)) {
+    try {
+      await api.runtime.sendMessage({ type: "TRIGGER_SANDBOX_TRANSLATION" });
+    } catch {
+      // La pestaña de opciones aún no está lista para recibir mensajes
+    }
+    return;
+  }
 
   const isRestricted = /^(about:|moz-extension:|chrome:|edge:|view-source:)/i.test(tab.url);
   if (isRestricted) return;
@@ -257,7 +308,7 @@ api.commands.onCommand.addListener(async (command) => {
 
 api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "TRANSLATE_REQUEST") {
-    translateWithDeepL(message.text, message.context)
+    translateWithDeepL(message.text, message.context, message.targetLang)
       .then(sendResponse)
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true;

@@ -57,6 +57,11 @@ The settings page automatically displays your active OS shortcut. To customize i
 - **Quality & formality controls:** Choose between DeepL's quality-optimized or classic models (`prefer_quality_optimized` / `latency_optimized`) and set your preferred formality register (`default`, `prefer_more`, `prefer_less`) directly in Settings.
 - **Full-sentence expansion (`F`):** When translating a single word or expression, click **Traducir frase completa** or press `F` while the popup is open to translate the entire sentence in context without re-selecting text.
 
+### Setup & Highlights (v1.4.0)
+- **Guided 4-step onboarding:** Automatically opens on first install with direct links to DeepL API Free, real-time `:fx` key validation, and a live contextual test sandbox for all 26 target languages.
+- **1-click DeepL permissions:** Grants `api-free.deepl.com` / `api.deepl.com` access directly from the Connect/Save button—no manual configuration in `about:addons` required.
+- **Optional Firefox Sync:** Sync your API key and preferences across macOS and Windows via `browser.storage.sync` while keeping your translation cache strictly local.
+  
 ### Privacy & Permissions
 
 * **Zero telemetry:** This extension does not collect, store, or transmit analytics or personal data to the developer.
@@ -122,6 +127,11 @@ La página de configuración detecta automáticamente tu sistema operativo y mue
 - **Control de modelo y formalidad:** Permite elegir entre máxima calidad lingüística o modo clásico (`prefer_quality_optimized` / `latency_optimized`) y ajustar el trato formal o informal directamente desde la configuración.
 - **Traducción de frase completa (`F`):** Al traducir una palabra o expresión aislada, pulsa **Traducir frase completa** o la tecla `F` con el pop-up abierto para ver la oración entera traducida sin volver a subrayar.
 
+### Instalación guiada y novedades (v1.4.0)
+- **Asistente de bienvenida en 4 pasos:** Se abre automáticamente al instalar por primera vez con enlaces directos a DeepL API Free, validación en vivo de la clave `:fx` y una caja de prueba contextual adaptada a los 26 idiomas.
+- **Permisos de DeepL en 1 clic:** Solicita el acceso a `api-free.deepl.com` / `api.deepl.com` directamente desde el botón de conectar o guardar, evitando el error `NetworkError` inicial.
+- **Sincronización opcional con Firefox Sync:** Comparte tu clave y preferencias entre macOS y Windows mediante `browser.storage.sync`, manteniendo la caché de traducciones siempre en local.
+  
 ### Privacidad y permisos
 
 * **Cero telemetría:** Esta extensión no recopila, almacena ni vende datos personales ni estadísticas de uso.

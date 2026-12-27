@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Context Translator para DeepL",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Traduce palabras o frases subrayadas usando el contexto del párrafo mediante tu propia clave gratuita de DeepL API.",
   "icons": {
     "48": "icons/icon.svg",
@@ -19,7 +19,8 @@
   "permissions": [
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://api-free.deepl.com/*",

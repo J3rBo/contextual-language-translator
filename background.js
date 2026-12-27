@@ -3,6 +3,7 @@ const api = globalThis.browser ?? globalThis.chrome;
 const CACHE_KEY = "translationCache";
 const MAX_CACHE_ENTRIES = 100;
 const MAX_CONTEXT_CHARS = 2000;
+const CONTEXT_MENU_ID = "translate-selection-context";
 
 const SETTING_KEYS = [
   "deeplApiKey",
@@ -266,20 +267,26 @@ async function checkDeepLUsage(apiKey) {
   }
 }
 
-api.runtime.onInstalled.addListener((details) => {
-  if (details?.reason === "install") {
-    api.runtime.openOptionsPage();
+async function setupContextMenu() {
+  if (!api.contextMenus) return;
+  try {
+    await api.contextMenus.removeAll();
+  } catch {
+    // Continúa si no había entradas previas
   }
-});
+  try {
+    api.contextMenus.create({
+      id: CONTEXT_MENU_ID,
+      title: "Traducir con contexto",
+      contexts: ["selection"],
+      documentUrlPatterns: ["http://*/*", "https://*/*", "file://*/*"]
+    });
+  } catch (err) {
+    console.error("[Context Translator] No se pudo crear el menú contextual:", err);
+  }
+}
 
-api.action.onClicked.addListener(() => {
-  api.runtime.openOptionsPage();
-});
-
-api.commands.onCommand.addListener(async (command) => {
-  if (command !== "translate-selection") return;
-
-  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+async function triggerTranslationInTab(tab, frameId = null) {
   if (!tab?.id || !tab.url) return;
 
   const optionsUrl = api.runtime.getURL("options.html");
@@ -295,16 +302,55 @@ api.commands.onCommand.addListener(async (command) => {
   const isRestricted = /^(about:|moz-extension:|chrome:|edge:|view-source:)/i.test(tab.url);
   if (isRestricted) return;
 
+  const target = typeof frameId === "number"
+    ? { tabId: tab.id, frameIds: [frameId] }
+    : { tabId: tab.id };
+
   try {
     await api.scripting.executeScript({
-      target: { tabId: tab.id },
+      target,
       files: ["content.js"]
     });
-    await api.tabs.sendMessage(tab.id, { type: "TRIGGER_TRANSLATION" });
+    if (typeof frameId === "number") {
+      await api.tabs.sendMessage(tab.id, { type: "TRIGGER_TRANSLATION" }, { frameId });
+    } else {
+      await api.tabs.sendMessage(tab.id, { type: "TRIGGER_TRANSLATION" });
+    }
   } catch (err) {
     console.error("[Context Translator] No se pudo inyectar el script:", err);
   }
+}
+
+api.runtime.onInstalled.addListener((details) => {
+  setupContextMenu();
+  if (details?.reason === "install") {
+    api.runtime.openOptionsPage();
+  }
 });
+
+if (api.runtime.onStartup) {
+  api.runtime.onStartup.addListener(() => {
+    setupContextMenu();
+  });
+}
+
+api.action.onClicked.addListener(() => {
+  api.runtime.openOptionsPage();
+});
+
+api.commands.onCommand.addListener(async (command) => {
+  if (command !== "translate-selection") return;
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+  await triggerTranslationInTab(tab);
+});
+
+if (api.contextMenus) {
+  api.contextMenus.onClicked.addListener(async (info, tab) => {
+    if (info.menuItemId !== CONTEXT_MENU_ID) return;
+    const frameId = typeof info.frameId === "number" ? info.frameId : null;
+    await triggerTranslationInTab(tab, frameId);
+  });
+}
 
 api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "TRANSLATE_REQUEST") {

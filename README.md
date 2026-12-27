@@ -51,16 +51,9 @@ This extension is completely free and operates under a **Bring Your Own Key (BYO
 The settings page automatically displays your active OS shortcut. To customize it in Firefox, open `about:addons`, click the gear icon in the top right, and select **Manage Extension Shortcuts**.
 
 > **Troubleshooting `NetworkError` on first setup:** In Firefox Manifest V3, host permissions may start disabled. Open `about:addons` → **Context Translator** → **Permissions** and enable access for `api-free.deepl.com` and `api.deepl.com`.
->
-> ### What's included (v1.3.0)
-- **3-paragraph contextual window:** Sends the previous, current, and next paragraphs (up to 2,000 chars) as unbilled DeepL context to improve disambiguation in long-form reading.
-- **Quality & formality controls:** Choose between DeepL's quality-optimized or classic models (`prefer_quality_optimized` / `latency_optimized`) and set your preferred formality register (`default`, `prefer_more`, `prefer_less`) directly in Settings.
-- **Full-sentence expansion (`F`):** When translating a single word or expression, click **Traducir frase completa** or press `F` while the popup is open to translate the entire sentence in context without re-selecting text.
 
-### Setup & Highlights (v1.4.0)
-- **Guided 4-step onboarding:** Automatically opens on first install with direct links to DeepL API Free, real-time `:fx` key validation, and a live contextual test sandbox for all 26 target languages.
-- **1-click DeepL permissions:** Grants `api-free.deepl.com` / `api.deepl.com` access directly from the Connect/Save button—no manual configuration in `about:addons` required.
-- **Optional Firefox Sync:** Sync your API key and preferences across macOS and Windows via `browser.storage.sync` while keeping your translation cache strictly local.
+### What's new (v1.5.0)
+- **Right-click context menu:** Highlight any text on a webpage and click **Traducir con contexto** — works alongside your keyboard shortcut (`Alt + Shift + T` on macOS / `Ctrl + Shift + Y` on Windows) and supports embedded `<iframe>` content, using only the lightweight `contextMenus` permission.
   
 ### Privacy & Permissions
 
@@ -121,17 +114,10 @@ La extensión es totalmente gratuita y funciona con tu propia clave personal de 
 La página de configuración detecta automáticamente tu sistema operativo y muestra el atajo activo. Puedes cambiarlo en cualquier momento desde `about:addons` (icono del engranaje arriba a la derecha → *Administrar atajos de extensiones*).
 
 > **Solución rápida si aparece `NetworkError`:** En Firefox Manifest V3 los permisos de dominio pueden venir desactivados inicialmente. Abre `about:addons` → **Context Translator** → **Permisos** y activa el acceso para `api-free.deepl.com` y `api.deepl.com`.
->
-> ### Funcionalidades destacadas (v1.3.0)
-- **Ventana de contexto de 3 párrafos:** Envía automáticamente el párrafo anterior, el actual y el posterior (hasta 2.000 caracteres) como contexto sin coste de cuota en DeepL para mejorar la precisión en artículos largos.
-- **Control de modelo y formalidad:** Permite elegir entre máxima calidad lingüística o modo clásico (`prefer_quality_optimized` / `latency_optimized`) y ajustar el trato formal o informal directamente desde la configuración.
-- **Traducción de frase completa (`F`):** Al traducir una palabra o expresión aislada, pulsa **Traducir frase completa** o la tecla `F` con el pop-up abierto para ver la oración entera traducida sin volver a subrayar.
 
-### Instalación guiada y novedades (v1.4.0)
-- **Asistente de bienvenida en 4 pasos:** Se abre automáticamente al instalar por primera vez con enlaces directos a DeepL API Free, validación en vivo de la clave `:fx` y una caja de prueba contextual adaptada a los 26 idiomas.
-- **Permisos de DeepL en 1 clic:** Solicita el acceso a `api-free.deepl.com` / `api.deepl.com` directamente desde el botón de conectar o guardar, evitando el error `NetworkError` inicial.
-- **Sincronización opcional con Firefox Sync:** Comparte tu clave y preferencias entre macOS y Windows mediante `browser.storage.sync`, manteniendo la caché de traducciones siempre en local.
-  
+### Novedades (v1.5.0)
+- **Menú contextual con clic derecho:** Subraya cualquier texto en una web y pulsa **Traducir con contexto** — convive con el atajo de teclado (`Alt + Shift + T` en macOS / `Ctrl + Shift + Y` en Windows) y soporta contenido en `<iframe>`, añadiendo únicamente el permiso ligero `contextMenus`.
+
 ### Privacidad y permisos
 
 * **Cero telemetría:** Esta extensión no recopila, almacena ni vende datos personales ni estadísticas de uso.
